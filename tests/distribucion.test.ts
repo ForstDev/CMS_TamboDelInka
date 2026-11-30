@@ -71,7 +71,10 @@ describe('plantilla "cartas": estructura fija de márgenes (logo arriba, botones
     const html = cartas();
     expect(html).toContain('padding: 64px 16px 48px;'); // celular: 64 px arriba, 48 px abajo
     expect(html).toContain('    body { padding-top: 80px; padding-bottom: 56px; }'); // PC
-    expect(html).toMatch(/\.redes \{[^}]*margin-top: auto;\n    padding-top: 42px;/); // redes al pie, 42 px mínimo con lo de arriba
+    expect(html).toMatch(/\.redes \{[^}]*margin-top: auto;\n    padding-top: 42px;/); // celular: redes al pie, 42 px mínimo con lo de arriba
+    // PC: las redes van junto a novedades y la línea (42 px después), no al pie de la pantalla.
+    expect(html).toContain('    /* En PC las redes van junto a novedades y la línea (no al pie de la pantalla). */\n    .redes { margin-top: 0; }\n  }');
+    expect(html.indexOf('.redes { margin-top: 0; }')).toBeGreaterThan(html.indexOf('@media (min-width: 768px)'));
     expect(html).toMatch(/\.logo \{\n    align-self: center;\n    text-align: center;\n    margin-bottom: 64px;/);
     expect(html).toMatch(/\.menu \{[^}]*gap: 20px;/);
     expect(html).toContain('gap: 20px 16px;'); // PC: 20 px entre filas, 16 px entre columnas
