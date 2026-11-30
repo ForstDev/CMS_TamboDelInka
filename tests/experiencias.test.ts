@@ -901,17 +901,16 @@ describe('experiencias: botones por fila en PC', () => {
     .boton { display: flex; align-items: center; justify-content: center; }
   }
 `;
-    for (const [n, menu, pagina] of [[1, 400, 420], [3, 1020, 1060], [4, 1360, 1400], [5, 1700, 1740]] as const) {
-      const html = cartas({ botones_por_fila: String(n) });
-      expect(html, String(n)).toContain(bloque(n, menu, pagina));
-      // Va después de la regla de PC de siempre (para ganarle) y antes de </style>; quitándolo queda la página de siempre.
-      expect(html.indexOf('repeat(')).toBeGreaterThan(html.indexOf('grid-template-columns: 1fr 1fr;'));
-      expect(html.indexOf('repeat(')).toBeLessThan(html.indexOf('</style>'));
-      expect(html.replace(bloque(n, menu, pagina), '')).toBe(base);
-    }
-    // Solo en PC: el CSS nuevo va dentro de @media (min-width: 768px); fuera de ella no hay reglas nuevas.
-    const html4 = cartas({ botones_por_fila: '4' });
-    expect(html4.replace(/@media \(min-width: 768px\) \{[\s\S]*?\n  \}\n/g, '')).not.toContain('1360px');
+    // 1 por fila: el ancho del celular, solo en PC.
+    const html1 = cartas({ botones_por_fila: '1' });
+    expect(html1).toContain(bloque(1, 400, 420));
+    // Va después de la regla de PC de siempre (para ganarle) y antes de </style>; quitándolo queda la página de siempre.
+    expect(html1.indexOf('repeat(')).toBeGreaterThan(html1.indexOf('grid-template-columns: 1fr 1fr;'));
+    expect(html1.indexOf('repeat(')).toBeLessThan(html1.indexOf('</style>'));
+    expect(html1.replace(bloque(1, 400, 420), '')).toBe(base);
+    expect(html1.replace(/@media \(min-width: 768px\) \{[\s\S]*?\n  \}\n/g, '')).not.toContain('repeat(');
+    // En outlets, spas y Lima nunca más de 2 por fila en PC (lo pidió el cliente): 3, 4 y 5 guardados antes → 2.
+    for (const n of ['3', '4', '5']) expect(cartas({ botones_por_fila: n }), n).toBe(base);
   });
 
   it('panel: tarjeta para todas las plantillas en la pestaña Botones, con grupo de 5 opciones y pista', () => {
@@ -921,7 +920,13 @@ describe('experiencias: botones por fila en PC', () => {
     expect(card).toContain('Botones por fila en PC');
     expect(card).toContain('id="btn-cols-label"');
     expect(card).toContain('role="radiogroup" aria-labelledby="btn-cols-label" aria-describedby="btn-cols-hint" id="btn-cols"');
-    expect([...card.matchAll(/<button type="button" role="radio" data-value="(\d)">(\d)<\/button>/g)].map((m) => [m[1], m[2]])).toEqual([['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']]);
+    expect([...card.matchAll(/<button type="button" role="radio" data-value="(\d)"( data-only="experiencias")?>(\d)<\/button>/g)].map((m) => [m[1], m[3], Boolean(m[2])])).toEqual([
+      ['1', '1', false],
+      ['2', '2', false],
+      ['3', '3', true], // 3, 4 y 5 solo en Experiencias: en outlets, spas y Lima el máximo es 2
+      ['4', '4', true],
+      ['5', '5', true],
+    ]);
     expect(card).toContain('id="btn-cols-hint">Solo se nota en la vista PC (en celular los botones siempre van uno debajo de otro). Con 4 o 5 por fila los botones se angostan en pantallas pequeñas.');
     for (const id of ['btn-cols', 'btn-cols-label', 'btn-cols-hint']) expect(cms.match(new RegExp(`id="${id}"`, 'g')), id).toHaveLength(1);
     // Va dentro de la pestaña Botones, junto a la lista.
@@ -930,8 +935,9 @@ describe('experiencias: botones por fila en PC', () => {
     expect(i).toBeLessThan(cms.indexOf('id="buttons-list"'));
     expect(i).toBeLessThan(cms.indexOf('data-panel="diseno"'));
     // Cableado: se guarda al instante y, si la vista previa está en celular, avisa sin cambiar de dispositivo.
-    expect(js).toContain("wireSegmented($('#btn-cols'), clampInt(state.settings.botones_por_fila ?? state.defaults?.botones_por_fila, 1, 5, 3)");
-    expect(js).toContain("saveSetting('botones_por_fila', String(clampInt(v, 1, 5, 3)), { immediate: true });");
+    expect(js).toContain("const maxCols = state.landing?.template === 'cartas' ? 2 : 5;");
+    expect(js).toContain("wireSegmented($('#btn-cols'), clampInt(state.settings.botones_por_fila ?? state.defaults?.botones_por_fila, 1, maxCols, 3)");
+    expect(js).toContain("saveSetting('botones_por_fila', String(clampInt(v, 1, maxCols, 3)), { immediate: true });");
     expect(js).toContain("if (previewDevice !== 'pc') toast('Cambia a la vista PC para ver el efecto', 'info');");
   });
 });

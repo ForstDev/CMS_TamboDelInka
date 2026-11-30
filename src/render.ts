@@ -116,11 +116,11 @@ export const FUENTES_BOTONES: Record<Exclude<CartasFuente, 'poppins'>, { familia
 };
 
 /**
- * CSS de los botones por fila en PC de "cartas" (solo ≥ 768 px). Con 2 (el diseño de siempre) devuelve '' y la página
- * no cambia. Cada columna mide 340 px (como las dos de siempre: 2 × 340 = 680); con 1 queda el ancho del celular.
+ * CSS de los botones por fila en PC de "cartas" (solo ≥ 768 px). En "cartas" son como máximo 2 (lo pide el cliente):
+ * con 2 —o 3, 4 y 5 guardados antes— devuelve '' y queda el diseño de siempre; con 1, el ancho del celular.
  */
 export function colsCartasCss(cols: number): string {
-  const n = Math.min(5, Math.max(1, Math.round(cols) || 2));
+  const n = Math.min(2, Math.max(1, Math.round(cols) || 2));
   if (n === 2) return '';
   const menu = n === 1 ? 400 : n * 340;
   const pagina = n === 1 ? 420 : menu + 40;
