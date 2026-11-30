@@ -46,7 +46,7 @@
   /* ---------- Encabezado / logo ---------- */
   .logo {
     text-align: center;
-    margin-bottom: 48px;
+    margin-bottom: 64px;
   }
 
   /* Si tienes el logo como imagen, usa esta clase en un <img> */
@@ -104,7 +104,11 @@
   }
 
   .boton {
-    display: block;
+    /* Texto centrado también en vertical: si un botón de la fila ocupa dos líneas, el de al lado se estira a su
+       altura y su texto queda al medio (no pegado arriba). */
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     padding: 13px 20px;
     border: 1.5px solid #cccccc;

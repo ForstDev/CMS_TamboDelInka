@@ -61,7 +61,7 @@
   .logo {
     align-self: {{logo_align}};
     text-align: {{logo_text_align}};
-    margin-bottom: 48px;
+    margin-bottom: 64px;
   }
 
   /* Si tienes el logo como imagen, usa esta clase en un <img> */
@@ -119,7 +119,11 @@
   }
 
   .boton {
-    display: block;
+    /* Texto centrado también en vertical: si un botón de la fila ocupa dos líneas, el de al lado se estira a su
+       altura y su texto queda al medio (no pegado arriba). */
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     padding: 13px 20px;
     border: 1.5px solid #cccccc;
@@ -231,7 +235,7 @@
      48 px libres arriba y abajo. Si no cabe, los márgenes automáticos valen 0 y la página crece con scroll
      vertical normal (nunca se solapan). */
   .dist-centrada .pagina { align-self: stretch; padding-bottom: 48px; }
-  .dist-centrada .logo { margin-top: auto; margin-bottom: 48px; }
+  .dist-centrada .logo { margin-top: auto; margin-bottom: 64px; }
   .dist-centrada .pagina > :last-child { margin-bottom: auto; }
 {{/if}}</style>
 </head>

@@ -32,7 +32,7 @@ const cartas = (patch: Partial<Settings> | Record<string, unknown> = {}, { socia
 
 const CSS_CENTRADA = [
   '.dist-centrada .pagina { align-self: stretch; padding-bottom: 48px; }',
-  '.dist-centrada .logo { margin-top: auto; margin-bottom: 48px; }',
+  '.dist-centrada .logo { margin-top: auto; margin-bottom: 64px; }',
   '.dist-centrada .pagina > :last-child { margin-bottom: auto; }',
 ];
 
