@@ -205,6 +205,9 @@
 
   /* ---------- Escritorio: botones en dos columnas ---------- */
   @media (min-width: 768px) {
+    /* Margen fijo del logo respecto del borde superior (en celular, 48 px). */
+    body { padding-top: 64px; }
+
     .pagina { max-width: 720px; }
 
     .menu {
@@ -227,19 +230,9 @@
   :root { --logo-x: {{logo_x_css}}; }
   body { overflow-x: clip; }
   .logo { position: relative; left: calc(var(--logo-x) * 1%); }
-{{/if}}{{#if dist_centrada}}
-  /* ---------- Distribución «centrada» ----------
-     Logo + botones + novedades + línea (+ redes) forman un solo bloque, centrado en vertical en la pantalla,
-     con el logo cerca de los botones. .pagina se estira a todo el alto de body (min-height 100svh, flex con
-     align-items: stretch); el bloque queda entre dos márgenes automáticos (primer y último hijo), con al menos
-     48 px libres arriba y abajo. Si no cabe, los márgenes automáticos valen 0 y la página crece con scroll
-     vertical normal (nunca se solapan). */
-  .dist-centrada .pagina { align-self: stretch; padding-bottom: 48px; }
-  .dist-centrada .logo { margin-top: auto; margin-bottom: 64px; }
-  .dist-centrada .pagina > :last-child { margin-bottom: auto; }
 {{/if}}</style>
 </head>
-<body{{#if dist_centrada}} class="dist-{{cartas_distribucion_css}}"{{/if}}>
+<body>
 
 <main class="pagina">
 

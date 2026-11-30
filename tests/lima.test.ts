@@ -80,11 +80,11 @@ describe('cartas_fuente: CSS de la página', () => {
     }
   });
 
-  it('convive con la distribución centrada y el ajuste fino del logo; no afecta a "experiencias"', () => {
+  it('convive con el ajuste fino del logo (y una distribución antigua guardada); no afecta a "experiencias"', () => {
     const html = cartas({ cartas_fuente: 'graphik', cartas_distribucion: 'centrada', logo_x: '10' });
     expect(html).toContain('font-family: "Graphik Starwood"');
     expect(html).toContain(':root { --logo-x: 10; }');
-    expect(html).toContain('<body class="dist-centrada">');
+    expect(html).toContain('\n<body>\n'); // la distribución guardada ya no cambia la página
     const exp = renderPage({ settings: { ...defaultSettingsFor('experiencias'), cartas_fuente: 'graphik' } as Settings, buttons: [], socials: [], landing: { template: 'experiencias' } });
     expect(exp).not.toContain('Graphik');
   });

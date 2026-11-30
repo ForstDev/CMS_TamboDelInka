@@ -172,12 +172,13 @@ export function layoutValues(s: Settings, template: Template) {
   // Solo "experiencias": peso del texto de los botones en reposo / al pasar el mouse y compensación de ancho.
   const pesoReposo = pesoBoton(s.boton_peso_reposo, '400');
   const pesoHover = pesoBoton(s.boton_peso_hover, '700');
-  // Solo "cartas": distribución vertical. Basura o ausente → 'compacta'. La plantilla solo agrega la clase
-  // y el CSS del centrado con 'centrada' (dist_centrada), así 'compacta' produce exactamente el HTML de siempre.
+  // Solo "cartas": distribución guardada (basura o ausente → 'compacta'). Ya no cambia la página: ver dist_centrada.
   const distribucion = distribucionCartas(s.cartas_distribucion);
   return {
     cartas_distribucion_css: distribucion,
-    dist_centrada: template === 'cartas' && distribucion === 'centrada' ? '1' : '',
+    // La distribución «centrada» ya no se usa: outlets, spas y Lima tienen la misma estructura de márgenes fijos
+    // (logo arriba, botones debajo). Las filas antiguas de la base se ignoran.
+    dist_centrada: '',
     logo_ancho: String(intSetting(s.logo_ancho, 60, 400, Number(d.logo_ancho))),
     // Desplazamiento horizontal fino del logo (% de .marca), solo lo usa "experiencias". Basura → 0.
     logo_x_css: String(intSetting(s.logo_x, -50, 50, 0)),

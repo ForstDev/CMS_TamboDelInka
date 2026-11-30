@@ -30,13 +30,7 @@ const cartas = (patch: Partial<Settings> | Record<string, unknown> = {}, { socia
     }),
   );
 
-const CSS_CENTRADA = [
-  '.dist-centrada .pagina { align-self: stretch; padding-bottom: 48px; }',
-  '.dist-centrada .logo { margin-top: auto; margin-bottom: 64px; }',
-  '.dist-centrada .pagina > :last-child { margin-bottom: auto; }',
-];
-
-describe('cartas_distribucion: validación y valores por defecto', () => {
+describe('cartas_distribucion: la clave se sigue aceptando (filas antiguas) pero ya no cambia la página', () => {
   it('acepta solo "compacta" y "centrada" (texto exacto), con mensaje en español', () => {
     for (const v of ['compacta', 'centrada']) expect(settingsPatch.safeParse({ cartas_distribucion: v }).success, v).toBe(true);
     for (const v of ['', 'Centrada', 'CENTRADA', 'centrado', 'centrada ', 'compacta;}', 'top', '1', 'centrada; } body { color: red', null, 1, true]) {
@@ -52,68 +46,44 @@ describe('cartas_distribucion: validación y valores por defecto', () => {
     expect(defaultSettingsFor('experiencias').cartas_distribucion).toBe('compacta');
   });
 
-  it('layoutValues: valor seguro (basura o ausente → compacta) y dist_centrada solo en cartas con "centrada"', () => {
+  it('layoutValues: dist_centrada siempre vacío (también con "centrada")', () => {
     const v = (value: unknown, t: 'cartas' | 'experiencias' = 'cartas') => layoutValues({ ...defaultSettingsFor(t), cartas_distribucion: value } as Settings, t);
-    expect(v('centrada')).toMatchObject({ cartas_distribucion_css: 'centrada', dist_centrada: '1' });
-    expect(v('compacta')).toMatchObject({ cartas_distribucion_css: 'compacta', dist_centrada: '' });
-    for (const bad of [undefined, null, '', 'x', 'Centrada', 'centrada"><script>', 1, {}]) {
-      expect(v(bad), JSON.stringify(bad)).toMatchObject({ cartas_distribucion_css: 'compacta', dist_centrada: '' });
-    }
+    for (const val of ['centrada', 'compacta', undefined, 'x', 1]) expect(v(val), JSON.stringify(val)).toMatchObject({ dist_centrada: '' });
     expect(v('centrada', 'experiencias')).toMatchObject({ dist_centrada: '' });
   });
 });
 
-describe('plantilla "cartas": distribución', () => {
-  it('"compacta" (y sin la clave, o con basura) produce exactamente el HTML de antes', () => {
+describe('plantilla "cartas": estructura fija de márgenes (logo arriba, botones debajo)', () => {
+  it('"centrada", "compacta", basura o sin la clave producen exactamente el mismo HTML', () => {
     const { cartas_distribucion: _omit, ...sinClave } = defaultSettingsFor('cartas');
     const before = norm(renderPage({ settings: { ...sinClave, ...CARTAS_SETTINGS } as Settings, buttons: CARTAS_BUTTONS as any, socials: CARTAS_SOCIALS as any, landing: { template: 'cartas' } }));
-    expect(cartas({ cartas_distribucion: 'compacta' })).toBe(before);
-    expect(cartas({ cartas_distribucion: 'cualquier-cosa' })).toBe(before);
+    for (const d of ['centrada', 'compacta', 'cualquier-cosa']) expect(cartas({ cartas_distribucion: d }), d).toBe(before);
     expect(cartas({}, { base: false })).toBe(before); // ajustes antiguos, sin ninguna clave nueva
-    // Nada del centrado: ni la clase ni el CSS, y body sin atributos.
     expect(before).toContain('\n<body>\n');
     expect(before).not.toContain('dist-');
-    expect(before).toContain('    .linea { max-width: 680px; }\n  }\n</style>');
+    expect(before).not.toContain('margin-top: auto');
     // Y coincide con la foto fija del HTML de siempre (mismas reglas que el test de landings).
     const fixture = norm(fs.readFileSync(path.join(here, 'fixtures', 'cartas-publica.html'), 'utf8'));
     expect(fixture.slice(fixture.indexOf('<body>'))).toBe(before.slice(before.indexOf('<body>')));
   });
 
-  it('"centrada": clase en <body> y CSS del centrado (logo y botones juntos, bloque al medio con márgenes automáticos)', () => {
-    const html = cartas({ cartas_distribucion: 'centrada' });
-    expect(html).toContain('\n<body class="dist-centrada">\n');
-    for (const rule of CSS_CENTRADA) expect(html, rule).toContain(rule);
-    // El CSS del centrado va al final, después de la regla de escritorio, y no deja marcadores.
-    expect(html.indexOf('.dist-centrada .pagina')).toBeGreaterThan(html.indexOf('@media (min-width: 768px)'));
-    expect(html).not.toContain('{{');
-    // body sigue con su min-height de pantalla completa (svh) y su relleno; no hay anchos nuevos (sin scroll horizontal).
-    expect(html).toMatch(/body \{\n    min-height: 100vh;\n    min-height: 100svh;/);
-    expect(html).toContain('padding: 48px 16px 40px;');
-    expect(html.slice(html.indexOf('/* ---------- Distribución'))).not.toMatch(/width|vw/);
-    // Lo demás es idéntico a "compacta" (mismo contenido y mismo orden).
-    const compacta = cartas({ cartas_distribucion: 'compacta' });
-    const sinCentrado = html.replace(/\n  \/\* ---------- Distribución «centrada»[\s\S]*?margin-bottom: auto; \}\n/, '').replace('<body class="dist-centrada">', '<body>');
-    expect(sinCentrado).toBe(compacta);
+  it('márgenes fijos: logo a 48 px del borde en celular y 64 px en PC; 64 px entre logo y botones; 20 px entre botones', () => {
+    const html = cartas();
+    expect(html).toContain('padding: 48px 16px 40px;'); // celular
+    expect(html).toMatch(/@media \(min-width: 768px\) \{\n    \/\* Margen fijo del logo respecto del borde superior \(en celular, 48 px\)\. \*\/\n    body \{ padding-top: 64px; \}/);
+    expect(html).toMatch(/\.logo \{\n    align-self: center;\n    text-align: center;\n    margin-bottom: 64px;/);
+    expect(html).toMatch(/\.menu \{[^}]*gap: 20px;/);
+    expect(html).toContain('gap: 20px 16px;'); // PC: 20 px entre filas, 16 px entre columnas
   });
 
-  it('"centrada" sin redes ni novedades: el último bloque es la línea y no hay «Síguenos»', () => {
-    const html = cartas({ cartas_distribucion: 'centrada', novedades_activo: '0' }, { socials: [] });
-    expect(html).toContain('<hr class="linea">');
-    expect(html).not.toContain('<footer class="redes">');
-    expect(html).not.toContain('<h2>Síguenos</h2>');
-    expect(html).not.toContain('class="novedades"');
-  });
-
-  it('sin redes (o con todas ocultas) no aparece el bloque «Síguenos», en las dos distribuciones', () => {
+  it('sin redes (o con todas ocultas) no aparece el bloque «Síguenos»', () => {
     const ocultas = CARTAS_SOCIALS.map((s) => ({ ...s, active: false }));
-    for (const d of ['compacta', 'centrada'] as const) {
-      for (const socials of [[], ocultas]) {
-        const html = cartas({ cartas_distribucion: d }, { socials: socials as any });
-        expect(html, d).not.toContain('<footer class="redes">');
-        expect(html, d).not.toContain('Síguenos');
-      }
-      expect(cartas({ cartas_distribucion: d })).toContain('<h2>Síguenos</h2>'); // con redes visibles, sí
+    for (const socials of [[], ocultas]) {
+      const html = cartas({}, { socials: socials as any });
+      expect(html).not.toContain('<footer class="redes">');
+      expect(html).not.toContain('Síguenos');
     }
+    expect(cartas()).toContain('<h2>Síguenos</h2>'); // con redes visibles, sí
   });
 
   it('"experiencias" ignora el ajuste', () => {
@@ -213,12 +183,12 @@ describe('landings en client.json: direcciones iguales a intursa.com.pe', () => 
     expect(config.landings!.filter((l) => l.is_default).map((l) => l.slug)).toEqual(['outlets-tambodelinka']);
   });
 
-  it('los 3 spas: sin redes y con distribución centrada; logos sin cambios', () => {
+  it('los 3 spas: sin redes, con la misma estructura que los outlets; logos sin cambios', () => {
     for (const slug of SPAS) {
       const l = bySlug(slug)!;
       expect(l.template, slug).toBe('cartas');
       expect(l.socials, slug).toEqual([]);
-      expect(l.settings?.cartas_distribucion, slug).toBe('centrada');
+      expect(l.settings, slug).not.toHaveProperty('cartas_distribucion');
       expect(l.buttons, slug).toHaveLength(2);
     }
     // Aqu Spa usa el logo de Hotel Paracas (decisión del cliente).
@@ -277,7 +247,7 @@ describe('redirecciones 301 de las direcciones anteriores (base con las direccio
       expect(r.text, slug).toContain(`<title>${name}</title>`);
       expect(r.text, slug).toContain(`/go/${buttonOf[slug]}`);
     }
-    expect((await request(app).get('/aquspa')).text).toContain('<body class="dist-centrada">');
+    expect((await request(app).get('/aquspa')).text).toContain('\n<body>\n'); // misma estructura fija que los outlets
   });
 
   it('/ y /outlets-tambodelinka sirven la misma landing por defecto', async () => {
@@ -375,9 +345,8 @@ describe('panel: la distribución es estructura fija, no un ajuste editable', ()
     }
   });
 
-  it('los 3 spas siguen con la distribución centrada (la estructura que pidió el cliente)', () => {
+  it('ninguna landing de client.json guarda distribución (todas usan los márgenes fijos)', () => {
     const cfg = JSON.parse(fs.readFileSync(path.join(here, '..', 'clients', 'intursa', 'client.json'), 'utf8')) as ClientConfig;
-    for (const slug of SPAS) expect(cfg.landings!.find((l) => l.slug === slug)!.settings?.cartas_distribucion, slug).toBe('centrada');
-    for (const l of cfg.landings!.filter((x) => !SPAS.includes(x.slug))) expect(l.settings?.cartas_distribucion ?? 'compacta', l.slug).toBe('compacta');
+    for (const l of cfg.landings!) expect(l.settings, l.slug).not.toHaveProperty('cartas_distribucion');
   });
 });
