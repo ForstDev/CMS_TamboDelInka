@@ -217,16 +217,6 @@
     /* En PC las redes van junto a novedades y la línea (no al pie de la pantalla). */
     .redes { margin-top: 0; }
   }
-
-  /* ---------- Sin redes (spas) ----------
-     En celular, novedades y la línea van al pie de la pantalla, con el mismo margen de abajo que las redes en las demás
-     landings; en PC siguen justo después de los botones. */
-  .menu + .novedades, .menu + .linea { margin-top: auto; }
-  .menu + .novedades { padding-top: 32px; }
-  @media (min-width: 768px) {
-    .menu + .novedades { margin-top: 32px; padding-top: 0; }
-    .menu + .linea { margin-top: 20px; }
-  }
 </style>
 </head>
 <body>

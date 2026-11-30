@@ -243,8 +243,8 @@ export function renderPage({ settings, buttons, socials, landing }: PageData, op
     redes_html,
     redes_titulo_html: redesTituloHtml(s.redes_titulo),
     // CSS del ajuste fino del logo en "cartas": solo si hay desplazamiento o en la vista previa (para poder arrastrar).
-    // "cartas" sin redes visibles (los spas): en celular, novedades y la línea van al pie de la pantalla.
-    sin_redes: template === 'cartas' && !redes_html ? '1' : '',
+    // "cartas" con 1 o 2 botones (spas y minibares): novedades + línea + redes van juntos al pie de la pantalla.
+    pie_abajo: template === 'cartas' && visibleButtons.length <= 2 ? '1' : '',
     // Fuente de marca de los botones en "cartas": solo si no es la de siempre (Poppins).
     fuente_botones_css: template === 'cartas' ? fuenteBotonesCss(s.cartas_fuente) : '',
     logo_x_activo: template === 'cartas' && (opts.preview || intSetting(s.logo_x, -50, 50, 0) !== 0) ? '1' : '',

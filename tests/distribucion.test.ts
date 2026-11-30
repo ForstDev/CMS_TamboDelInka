@@ -92,14 +92,23 @@ describe('plantilla "cartas": estructura fija de márgenes (logo arriba, botones
     expect(cartas()).toContain('<h2>Síguenos</h2>'); // con redes visibles, sí
   });
 
-  it('sin redes (spas): en celular novedades y la línea van al pie; en PC siguen tras los botones', () => {
+  it('1 o 2 botones: novedades + línea + redes van juntos al pie, en celular y en PC; con más botones, no', () => {
     const regla = '.menu + .novedades, .menu + .linea { margin-top: auto; }';
-    for (const socials of [[], CARTAS_SOCIALS.map((s) => ({ ...s, active: false }))]) {
-      const html = cartas({}, { socials: socials as any });
-      expect(html).toContain(regla);
-      expect(html).toContain('  @media (min-width: 768px) {\n    .menu + .novedades { margin-top: 32px; padding-top: 0; }\n    .menu + .linea { margin-top: 20px; }\n  }');
+    const con = (n: number, socials: any = CARTAS_SOCIALS) =>
+      norm(renderPage({ settings: { ...defaultSettingsFor('cartas'), ...CARTAS_SETTINGS } as Settings, buttons: CARTAS_BUTTONS.slice(0, n) as any, socials, landing: { template: 'cartas' } }));
+    for (const n of [1, 2]) {
+      for (const socials of [CARTAS_SOCIALS, []]) {
+        const html = con(n, socials);
+        expect(html, `${n}`).toContain(regla);
+        expect(html).toContain('  .menu + .novedades { padding-top: 32px; }\n  .redes { margin-top: 0; }\n');
+        // Va después de las reglas de PC: vale igual en celular y en PC (sin @media propio).
+        expect(html.indexOf(regla)).toBeGreaterThan(html.indexOf('.redes { margin-top: 0; }\n  }'));
+      }
     }
-    expect(cartas()).not.toContain(regla); // con redes: las redes son las que van al pie
+    for (const n of [3, 9]) expect(con(n), `${n}`).not.toContain(regla);
+    // Botones ocultos no cuentan: 9 botones con 7 ocultos = 2 visibles.
+    const ocultos = CARTAS_BUTTONS.map((b: any, i: number) => (i < 2 ? b : { ...b, active: false }));
+    expect(norm(renderPage({ settings: { ...defaultSettingsFor('cartas'), ...CARTAS_SETTINGS } as Settings, buttons: ocultos as any, socials: CARTAS_SOCIALS as any, landing: { template: 'cartas' } }))).toContain(regla);
   });
 
   it('"experiencias" ignora el ajuste', () => {

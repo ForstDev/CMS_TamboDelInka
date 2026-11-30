@@ -232,16 +232,13 @@
     /* En PC las redes van junto a novedades y la línea (no al pie de la pantalla). */
     .redes { margin-top: 0; }
   }
-{{#if sin_redes}}
-  /* ---------- Sin redes (spas) ----------
-     En celular, novedades y la línea van al pie de la pantalla, con el mismo margen de abajo que las redes en las demás
-     landings; en PC siguen justo después de los botones. */
+{{#if pie_abajo}}
+  /* ---------- Landings de 1 o 2 botones ----------
+     Novedades, la línea y las redes forman un solo bloque apoyado en el pie de la pantalla, en celular y en PC, con el
+     mismo margen de abajo (48 px en celular, 56 px en PC). El logo y los botones quedan arriba. */
   .menu + .novedades, .menu + .linea { margin-top: auto; }
   .menu + .novedades { padding-top: 32px; }
-  @media (min-width: 768px) {
-    .menu + .novedades { margin-top: 32px; padding-top: 0; }
-    .menu + .linea { margin-top: 20px; }
-  }
+  .redes { margin-top: 0; }
 {{/if}}{{#if fuente_botones_css}}
   /* ---------- Fuente de los botones (fuente de marca del hotel) ---------- */
 {{{fuente_botones_css}}}{{/if}}{{#if logo_x_activo}}
