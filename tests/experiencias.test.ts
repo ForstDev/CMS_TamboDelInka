@@ -883,50 +883,23 @@ describe('experiencias: botones por fila en PC', () => {
     }
   });
 
-  it('cartas: con 2 (o sin la clave, o basura) la página es la de siempre; con otro valor, solo cambia el CSS de PC', () => {
+  it('cartas ignora el ajuste: estructura fija de 2 por fila en PC (outlets, spas y Lima)', () => {
     const cartas = (over: Record<string, unknown>) =>
       renderPage({ settings: { ...defaultSettingsFor('cartas'), ...over } as Settings, buttons: BUTTONS, socials: SOCIALS, landing: { template: 'cartas' } }, {});
     const base = cartas({});
-    expect(cartas({ botones_por_fila: '2' })).toBe(base);
-    expect(cartas({ botones_por_fila: 'x' })).toBe(base);
-    expect(cartas({ botones_por_fila: undefined })).toBe(base);
+    for (const n of ['1', '2', '3', '4', '5', 'x']) expect(cartas({ botones_por_fila: n }), n).toBe(base);
     for (const marca of ['--cols', 'repeat(', 'Botones por fila']) expect(base).not.toContain(marca);
-    const bloque = (n: number, menu: number, pagina: number) =>
-      `
-  /* ---------- Botones por fila en PC ---------- */
-  @media (min-width: 768px) {
-    .pagina { max-width: ${pagina}px; }
-    .menu { max-width: ${menu}px; grid-template-columns: repeat(${n}, 1fr); }
-    .linea { max-width: ${menu}px; }
-    .menu > .boton:last-child:nth-child(odd) { width: 100%; }
-  }
-`;
-    // 1 por fila: el ancho del celular, solo en PC.
-    const html1 = cartas({ botones_por_fila: '1' });
-    expect(html1).toContain(bloque(1, 400, 420));
-    // Va después de la regla de PC de siempre (para ganarle) y antes de </style>; quitándolo queda la página de siempre.
-    expect(html1.indexOf('repeat(')).toBeGreaterThan(html1.indexOf('grid-template-columns: 1fr 1fr;'));
-    expect(html1.indexOf('repeat(')).toBeLessThan(html1.indexOf('</style>'));
-    expect(html1.replace(bloque(1, 400, 420), '')).toBe(base);
-    expect(html1.replace(/@media \(min-width: 768px\) \{[\s\S]*?\n  \}\n/g, '')).not.toContain('repeat(');
-    // En outlets, spas y Lima nunca más de 2 por fila en PC (lo pidió el cliente): 3, 4 y 5 guardados antes → 2.
-    for (const n of ['3', '4', '5']) expect(cartas({ botones_por_fila: n }), n).toBe(base);
+    expect(base).toContain('grid-template-columns: 1fr 1fr;');
   });
 
-  it('panel: tarjeta para todas las plantillas en la pestaña Botones, con grupo de 5 opciones y pista', () => {
+  it('panel: tarjeta solo para Experiencias en la pestaña Botones, con grupo de 5 opciones y pista', () => {
     const cms = readFileSync(join(process.cwd(), 'templates', 'cms.html'), 'utf8').replace(/\r\n/g, '\n');
     const js = readFileSync(join(process.cwd(), 'public', 'assets', 'cms', 'cms.js'), 'utf8');
-    const card = cms.match(/<article class="card cols-card">[\s\S]*?<\/article>/)![0];
+    const card = cms.match(/<article class="card cols-card" data-only="experiencias">[\s\S]*?<\/article>/)![0];
     expect(card).toContain('Botones por fila en PC');
     expect(card).toContain('id="btn-cols-label"');
     expect(card).toContain('role="radiogroup" aria-labelledby="btn-cols-label" aria-describedby="btn-cols-hint" id="btn-cols"');
-    expect([...card.matchAll(/<button type="button" role="radio" data-value="(\d)"( data-only="experiencias")?>(\d)<\/button>/g)].map((m) => [m[1], m[3], Boolean(m[2])])).toEqual([
-      ['1', '1', false],
-      ['2', '2', false],
-      ['3', '3', true], // 3, 4 y 5 solo en Experiencias: en outlets, spas y Lima el máximo es 2
-      ['4', '4', true],
-      ['5', '5', true],
-    ]);
+    expect([...card.matchAll(/<button type="button" role="radio" data-value="(\d)">(\d)<\/button>/g)].map((m) => [m[1], m[2]])).toEqual([['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']]);
     expect(card).toContain('id="btn-cols-hint">Solo se nota en la vista PC (en celular los botones siempre van uno debajo de otro). Con 4 o 5 por fila los botones se angostan en pantallas pequeñas.');
     for (const id of ['btn-cols', 'btn-cols-label', 'btn-cols-hint']) expect(cms.match(new RegExp(`id="${id}"`, 'g')), id).toHaveLength(1);
     // Va dentro de la pestaña Botones, junto a la lista.
@@ -935,9 +908,8 @@ describe('experiencias: botones por fila en PC', () => {
     expect(i).toBeLessThan(cms.indexOf('id="buttons-list"'));
     expect(i).toBeLessThan(cms.indexOf('data-panel="diseno"'));
     // Cableado: se guarda al instante y, si la vista previa está en celular, avisa sin cambiar de dispositivo.
-    expect(js).toContain("const maxCols = state.landing?.template === 'cartas' ? 2 : 5;");
-    expect(js).toContain("wireSegmented($('#btn-cols'), clampInt(state.settings.botones_por_fila ?? state.defaults?.botones_por_fila, 1, maxCols, 3)");
-    expect(js).toContain("saveSetting('botones_por_fila', String(clampInt(v, 1, maxCols, 3)), { immediate: true });");
+    expect(js).toContain("wireSegmented($('#btn-cols'), clampInt(state.settings.botones_por_fila ?? state.defaults?.botones_por_fila, 1, 5, 3)");
+    expect(js).toContain("saveSetting('botones_por_fila', String(clampInt(v, 1, 5, 3)), { immediate: true });");
     expect(js).toContain("if (previewDevice !== 'pc') toast('Cambia a la vista PC para ver el efecto', 'info');");
   });
 });

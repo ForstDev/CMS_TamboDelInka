@@ -92,6 +92,16 @@ describe('plantilla "cartas": estructura fija de márgenes (logo arriba, botones
     expect(cartas()).toContain('<h2>Síguenos</h2>'); // con redes visibles, sí
   });
 
+  it('sin redes (spas): en celular novedades y la línea van al pie; en PC siguen tras los botones', () => {
+    const regla = '.menu + .novedades, .menu + .linea { margin-top: auto; }';
+    for (const socials of [[], CARTAS_SOCIALS.map((s) => ({ ...s, active: false }))]) {
+      const html = cartas({}, { socials: socials as any });
+      expect(html).toContain(regla);
+      expect(html).toContain('  @media (min-width: 768px) {\n    .menu + .novedades { margin-top: 32px; padding-top: 0; }\n    .menu + .linea { margin-top: 20px; }\n  }');
+    }
+    expect(cartas()).not.toContain(regla); // con redes: las redes son las que van al pie
+  });
+
   it('"experiencias" ignora el ajuste', () => {
     const exp = (over: Partial<Settings>) =>
       norm(renderPage({ settings: { ...defaultSettingsFor('experiencias'), ...over }, buttons: CARTAS_BUTTONS as any, socials: CARTAS_SOCIALS as any, landing: { template: 'experiencias' } }));

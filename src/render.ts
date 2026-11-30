@@ -115,26 +115,6 @@ export const FUENTES_BOTONES: Record<Exclude<CartasFuente, 'poppins'>, { familia
   graphik: { familia: 'Graphik Starwood', archivo: '/assets/fonts/graphik-starwood/graphik-starwood-400.woff2', peso: 400 }, // Westin
 };
 
-/**
- * CSS de los botones por fila en PC de "cartas" (solo ≥ 768 px). En "cartas" son como máximo 2 (lo pide el cliente):
- * con 2 —o 3, 4 y 5 guardados antes— devuelve '' y queda el diseño de siempre; con 1, el ancho del celular.
- */
-export function colsCartasCss(cols: number): string {
-  const n = Math.min(2, Math.max(1, Math.round(cols) || 2));
-  if (n === 2) return '';
-  const menu = n === 1 ? 400 : n * 340;
-  const pagina = n === 1 ? 420 : menu + 40;
-  return [
-    '  @media (min-width: 768px) {',
-    `    .pagina { max-width: ${pagina}px; }`,
-    `    .menu { max-width: ${menu}px; grid-template-columns: repeat(${n}, 1fr); }`,
-    `    .linea { max-width: ${menu}px; }`,
-    '    .menu > .boton:last-child:nth-child(odd) { width: 100%; }',
-    '  }',
-    '',
-  ].join('\n');
-}
-
 /** Fuente de los botones de "cartas" (lista cerrada); cualquier otro valor → 'poppins' (la de siempre). */
 export function fuenteCartas(value: unknown): CartasFuente {
   return (CARTAS_FUENTES as readonly unknown[]).includes(value) ? (value as CartasFuente) : 'poppins';
@@ -263,7 +243,8 @@ export function renderPage({ settings, buttons, socials, landing }: PageData, op
     redes_html,
     redes_titulo_html: redesTituloHtml(s.redes_titulo),
     // CSS del ajuste fino del logo en "cartas": solo si hay desplazamiento o en la vista previa (para poder arrastrar).
-    cols_cartas_css: template === 'cartas' ? colsCartasCss(intSetting(s.botones_por_fila, 1, 5, 2)) : '',
+    // "cartas" sin redes visibles (los spas): en celular, novedades y la línea van al pie de la pantalla.
+    sin_redes: template === 'cartas' && !redes_html ? '1' : '',
     // Fuente de marca de los botones en "cartas": solo si no es la de siempre (Poppins).
     fuente_botones_css: template === 'cartas' ? fuenteBotonesCss(s.cartas_fuente) : '',
     logo_x_activo: template === 'cartas' && (opts.preview || intSetting(s.logo_x, -50, 50, 0) !== 0) ? '1' : '',

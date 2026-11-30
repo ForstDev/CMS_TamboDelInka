@@ -281,14 +281,15 @@ Si alguna landing de `client.json` todavía existe en la base con su **direcció
 `src/legacy.ts`), `npm run setup` se detiene sin cambiar nada: primero hay que ejecutar `scripts/ajustar-landings.ts`
 (si no, la crearía duplicada).
 
-**Botones por fila en PC:** `"botones_por_fila"` (1…5) en `settings` o en el panel (pestaña Botones), en todas las
-plantillas. Por defecto 3 en `experiencias` y 2 en `cartas` (el diseño de siempre: con 2 la página no cambia). En celular
-siempre van uno debajo de otro.
+**Botones por fila en PC:** solo en `experiencias` (`"botones_por_fila"`, 1…5, por defecto 3; en el panel, pestaña Botones).
+Outlets, spas y Lima (`cartas`) tienen estructura fija de 2 por fila: el ajuste se ignora y no aparece en el panel.
+En celular siempre van uno debajo de otro.
 
 **Estructura fija (no editable desde el panel):** todas las landings `cartas` (outlets, spas y Lima) tienen los mismos
 márgenes fijos: logo a 64 px del borde de arriba en celular y 80 px en PC, 64 px entre el logo y los botones, 20 px
 entre botones (16 px entre columnas), como máximo 2 botones por fila en PC (un botón solo en la última fila va centrado)
-y las redes apoyadas en el pie de la pantalla, a 48 px del borde de abajo en celular y 56 px en PC. La antigua distribución «centrada» (`"cartas_distribucion"`)
+y, en celular, las redes apoyadas en el pie de la pantalla a 48 px del borde de abajo (en PC van justo después de
+novedades y la línea). Si una landing no tiene redes (los spas), en celular son novedades y la línea las que van al pie. La antigua distribución «centrada» (`"cartas_distribucion"`)
 ya no cambia la página. La fuente de los botones (`"cartas_fuente"`: `poppins` —la de siempre—,
 `montserrat` (AC), `code-next` (Aloft) o `graphik` (Westin)) se define en `settings` de `client.json`, porque es parte
 de la estructura que pide el cliente para cada landing. Los WOFF2 están en `public/assets/fonts/` (los originales OTF, en

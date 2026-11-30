@@ -712,11 +712,10 @@ function renderDesign() {
     toast('Tamaños de texto restablecidos', 'ok', { action: 'Deshacer', onAction: () => applyTextScales(before), duration: 6000 });
   });
 
-  // Botones por fila en PC: 1…5 en "experiencias" (por defecto 3); en "cartas" (outlets, spas, Lima) como máximo 2.
+  // Botones por fila en PC (solo "experiencias"; outlets, spas y Lima tienen estructura fija de 2): 1…5, por defecto 3.
   // Se guarda al instante.
-  const maxCols = state.landing?.template === 'cartas' ? 2 : 5;
-  state._syncCols = wireSegmented($('#btn-cols'), clampInt(state.settings.botones_por_fila ?? state.defaults?.botones_por_fila, 1, maxCols, 3), (v) => {
-    saveSetting('botones_por_fila', String(clampInt(v, 1, maxCols, 3)), { immediate: true });
+  state._syncCols = wireSegmented($('#btn-cols'), clampInt(state.settings.botones_por_fila ?? state.defaults?.botones_por_fila, 1, 5, 3), (v) => {
+    saveSetting('botones_por_fila', String(clampInt(v, 1, 5, 3)), { immediate: true });
     if (previewDevice !== 'pc') toast('Cambia a la vista PC para ver el efecto', 'info');
   });
 
