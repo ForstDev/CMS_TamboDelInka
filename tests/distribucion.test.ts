@@ -61,19 +61,22 @@ describe('plantilla "cartas": estructura fija de márgenes (logo arriba, botones
     expect(cartas({}, { base: false })).toBe(before); // ajustes antiguos, sin ninguna clave nueva
     expect(before).toContain('\n<body>\n');
     expect(before).not.toContain('dist-');
-    expect(before).not.toContain('margin-top: auto');
+    expect(before).not.toMatch(/\.logo \{[^}]*margin-top: auto/); // el logo ya no se centra en la pantalla
     // Y coincide con la foto fija del HTML de siempre (mismas reglas que el test de landings).
     const fixture = norm(fs.readFileSync(path.join(here, 'fixtures', 'cartas-publica.html'), 'utf8'));
     expect(fixture.slice(fixture.indexOf('<body>'))).toBe(before.slice(before.indexOf('<body>')));
   });
 
-  it('márgenes fijos: logo a 48 px del borde en celular y 64 px en PC; 64 px entre logo y botones; 20 px entre botones', () => {
+  it('márgenes fijos: logo a 64 px del borde en celular y 80 px en PC; redes al pie con 48/56 px abajo; 64 px logo-botones; 20 px entre botones', () => {
     const html = cartas();
-    expect(html).toContain('padding: 48px 16px 40px;'); // celular
-    expect(html).toMatch(/@media \(min-width: 768px\) \{\n    \/\* Margen fijo del logo respecto del borde superior \(en celular, 48 px\)\. \*\/\n    body \{ padding-top: 64px; \}/);
+    expect(html).toContain('padding: 64px 16px 48px;'); // celular: 64 px arriba, 48 px abajo
+    expect(html).toContain('    body { padding-top: 80px; padding-bottom: 56px; }'); // PC
+    expect(html).toMatch(/\.redes \{[^}]*margin-top: auto;\n    padding-top: 42px;/); // redes al pie, 42 px mínimo con lo de arriba
     expect(html).toMatch(/\.logo \{\n    align-self: center;\n    text-align: center;\n    margin-bottom: 64px;/);
     expect(html).toMatch(/\.menu \{[^}]*gap: 20px;/);
     expect(html).toContain('gap: 20px 16px;'); // PC: 20 px entre filas, 16 px entre columnas
+    // PC: un botón solo en la última fila (1 botón o cantidad impar) va centrado con el ancho de una columna.
+    expect(html).toContain('    .menu > .boton:last-child:nth-child(odd) {\n      grid-column: 1 / -1;\n      justify-self: center;\n      width: calc((100% - 16px) / 2);\n    }');
   });
 
   it('sin redes (o con todas ocultas) no aparece el bloque «Síguenos»', () => {

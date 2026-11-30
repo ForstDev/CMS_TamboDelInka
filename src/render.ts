@@ -129,6 +129,7 @@ export function colsCartasCss(cols: number): string {
     `    .pagina { max-width: ${pagina}px; }`,
     `    .menu { max-width: ${menu}px; grid-template-columns: repeat(${n}, 1fr); }`,
     `    .linea { max-width: ${menu}px; }`,
+    '    .menu > .boton:last-child:nth-child(odd) { width: 100%; }',
     '  }',
     '',
   ].join('\n');

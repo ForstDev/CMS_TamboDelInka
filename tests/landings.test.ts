@@ -737,7 +737,7 @@ describe('plantillas', () => {
   const NEW_LOGO = '  .logo {\n    align-self: center;\n    text-align: center;';
   // Y el fondo: de background-attachment: fixed en body a una capa fija propia (body::before),
   // con 100svh y text-size-adjust. El resto del CSS de body no cambia.
-  const OLD_BODY = /  body \{\n    min-height: 100vh;\n    background: (var\(--fondo\) [^\n]*) \/ cover no-repeat fixed;\n([\s\S]*?\n    padding: 48px 16px 40px;\n  \}\n)/;
+  const OLD_BODY = /  body \{\n    min-height: 100vh;\n    background: (var\(--fondo\) [^\n]*) \/ cover no-repeat fixed;\n([\s\S]*?\n    padding: 64px 16px 48px;\n  \}\n)/;
   const newBody = (_: string, bg: string, rest: string) =>
     '  body {\n    min-height: 100vh;\n    min-height: 100svh;\n    -webkit-text-size-adjust: 100%;\n    text-size-adjust: 100%;\n' +
     `    background: var(--fondo);\n${rest}\n` +

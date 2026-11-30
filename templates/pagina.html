@@ -35,7 +35,7 @@
     font-family: "Poppins", Arial, sans-serif;
     display: flex;
     justify-content: center;
-    padding: 48px 16px 40px;
+    padding: 64px 16px 48px;
   }
 
   /* Fondo fijo en su propia capa (en vez de background-attachment: fixed, que en iPhone/Android
@@ -173,7 +173,10 @@
 
   /* ---------- Redes ---------- */
   .redes {
-    margin-top: 42px;
+    /* Las redes se apoyan en el pie de la pantalla (si sobra espacio); el padding-top asegura
+       al menos 42 px con lo de arriba cuando hay muchos botones. */
+    margin-top: auto;
+    padding-top: 42px;
     text-align: center;
   }
 
@@ -205,8 +208,8 @@
 
   /* ---------- Escritorio: botones en dos columnas ---------- */
   @media (min-width: 768px) {
-    /* Margen fijo del logo respecto del borde superior (en celular, 48 px). */
-    body { padding-top: 64px; }
+    /* Márgenes fijos con los bordes de la pantalla (en celular: 64 px arriba y 48 px abajo). */
+    body { padding-top: 80px; padding-bottom: 56px; }
 
     .pagina { max-width: 720px; }
 
@@ -215,6 +218,13 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 20px 16px;
+    }
+
+    /* Botón solo en la última fila (1 botón, o un número impar): centrado, con el ancho de una columna. */
+    .menu > .boton:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: calc((100% - 16px) / 2);
     }
 
     .linea { max-width: 680px; }
