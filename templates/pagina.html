@@ -234,11 +234,15 @@
   }
 {{#if pie_abajo}}
   /* ---------- Landings de 1 o 2 botones ----------
-     Novedades, la línea y las redes forman un solo bloque apoyado en el pie de la pantalla, en celular y en PC, con el
-     mismo margen de abajo (48 px en celular, 56 px en PC). El logo y los botones quedan arriba. */
+     Novedades, la línea y las redes forman un solo bloque cerca del pie de la pantalla, en celular y en PC, con el
+     mismo margen de abajo (88 px en celular, 104 px en PC). El logo y los botones quedan arriba. */
   .menu + .novedades, .menu + .linea { margin-top: auto; }
   .menu + .novedades { padding-top: 32px; }
   .redes { margin-top: 0; }
+  body { padding-bottom: 88px; }
+  @media (min-width: 768px) {
+    body { padding-bottom: 104px; }
+  }
 {{/if}}{{#if fuente_botones_css}}
   /* ---------- Fuente de los botones (fuente de marca del hotel) ---------- */
 {{{fuente_botones_css}}}{{/if}}{{#if logo_x_activo}}

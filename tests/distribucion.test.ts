@@ -100,7 +100,7 @@ describe('plantilla "cartas": estructura fija de márgenes (logo arriba, botones
       for (const socials of [CARTAS_SOCIALS, []]) {
         const html = con(n, socials);
         expect(html, `${n}`).toContain(regla);
-        expect(html).toContain('  .menu + .novedades { padding-top: 32px; }\n  .redes { margin-top: 0; }\n');
+        expect(html).toContain('  .menu + .novedades { padding-top: 32px; }\n  .redes { margin-top: 0; }\n  body { padding-bottom: 88px; }\n  @media (min-width: 768px) {\n    body { padding-bottom: 104px; }\n  }\n');
         // Va después de las reglas de PC: vale igual en celular y en PC (sin @media propio).
         expect(html.indexOf(regla)).toBeGreaterThan(html.indexOf('.redes { margin-top: 0; }\n  }'));
       }
